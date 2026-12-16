@@ -1,5 +1,16 @@
 # Bundled Font Provenance
 
+The site loads two Latin WOFF2 files from Google Fonts.
+
+| Family | File | License |
+| --- | --- | --- |
+| [Anton](https://fonts.google.com/specimen/Anton) | [anton-latin.woff2](https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2) | [SIL Open Font License 1.1](licenses/Anton-OFL.txt) |
+| [DM Sans](https://fonts.google.com/specimen/DM+Sans) | [dm-sans-latin.woff2](https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2) | [SIL Open Font License 1.1](licenses/DM-Sans-OFL.txt) |
+
+## Earlier fonts
+
+The previous fonts are retained in the source tree. The current stylesheet and standalone release omit them.
+
 Observed metadata and SHA-256 checksums for the unmodified files currently in
 this directory:
 
@@ -16,9 +27,8 @@ That repository publishes the fonts under the
 [GNU Affero General Public License version 3 with its stated font-embedding
 exception](https://github.com/ArtifexSoftware/urw-base35-fonts/blob/master/LICENSE).
 Verbatim upstream copies of that repository's `LICENSE` notice and `COPYING`
-AGPL text are included at `assets/licenses/LICENSE` and
-`assets/licenses/COPYING`; both files are part of the allowlisted public
-release artifact.
+AGPL text remain in the source tree at `assets/licenses/LICENSE` and
+`assets/licenses/COPYING`.
 
 The Liberation files report the same family version and embedded SIL Open Font
 License 1.1 notice documented by the official
@@ -27,7 +37,7 @@ and [license](https://github.com/liberationfonts/liberation-fonts/blob/main/LICE
 They remain in the asset directory for provenance continuity but are no longer
 loaded by the production stylesheet.
 
-## Public-release decision still required
+## If redistributing the earlier Nimbus fonts
 
 This provenance record and inclusion of the official notices are not legal
 approval. Before public release, the site owner or qualified counsel must

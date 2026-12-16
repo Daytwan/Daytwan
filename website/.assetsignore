@@ -1,0 +1,7 @@
+# Keep the files served by Workers in sync with release-manifest.txt.
+*.md
+/release-manifest.txt
+/assets/*.otf
+/assets/*.ttf
+/assets/licenses/COPYING
+/assets/licenses/LICENSE

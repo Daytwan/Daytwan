@@ -1,121 +1,77 @@
-const poster = document.querySelector("[data-poster]");
-const modeButtons = [...document.querySelectorAll("[data-mode-button]")];
-const modePanels = [...document.querySelectorAll("[data-mode-panel]")];
-const modeOrder = ["about", "proof", "practice", "contact"];
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let activeMode;
+const navigation = document.querySelector("#navigation");
+const menu = document.querySelector(".menu-toggle");
 
-const modeFromHash = () => {
-  const mode = window.location.hash.slice(1).toLowerCase();
-  return modeOrder.includes(mode) ? mode : null;
-};
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  navigation.classList.toggle("open", open);
+  if (open) navigation.querySelector("a").focus({ preventScroll: true });
+}
 
-const updateHash = (mode, method) => {
-  const nextHash = `#${mode}`;
-  if (window.location.hash === nextHash) return;
-  window.history[method]({ mode }, "", nextHash);
-};
-
-const prepareAnimation = (panel) => {
-  modePanels.forEach((item) => item.classList.remove("is-entering"));
-
-  if (reducedMotion.matches) return;
-
-  void panel.offsetWidth;
-  panel.classList.add("is-entering");
-};
-
-const switchMode = (
-  nextMode,
-  { moveFocus = false, historyMethod = "pushState" } = {},
-) => {
-  const normalizedMode = modeOrder.includes(nextMode) ? nextMode : "about";
-  const selectedButton = modeButtons.find(
-    (button) => button.dataset.modeButton === normalizedMode,
-  );
-  if (normalizedMode === activeMode) {
-    if (moveFocus) selectedButton?.focus();
-    if (historyMethod) updateHash(normalizedMode, historyMethod);
-    return;
-  }
-
-  activeMode = normalizedMode;
-  poster?.setAttribute("data-active-mode", normalizedMode);
-
-  const selectedPanel = modePanels.find(
-    (panel) => panel.dataset.modePanel === normalizedMode,
-  );
-  prepareAnimation(selectedPanel);
-
-  modeButtons.forEach((button) => {
-    const isActive = button === selectedButton;
-    button.setAttribute("aria-selected", String(isActive));
-    button.tabIndex = isActive ? 0 : -1;
-  });
-
-  modePanels.forEach((panel) => {
-    const isActive = panel.dataset.modePanel === normalizedMode;
-    panel.hidden = !isActive;
-    panel.classList.toggle("is-active", isActive);
-  });
-
-  if (moveFocus) selectedButton?.focus();
-  if (historyMethod) updateHash(normalizedMode, historyMethod);
-};
-
-modeButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    switchMode(button.dataset.modeButton);
-  });
-
-  button.addEventListener("keydown", (event) => {
-    const currentIndex = modeButtons.indexOf(button);
-    const targetIndexes = {
-      ArrowLeft: (currentIndex - 1 + modeButtons.length) % modeButtons.length,
-      ArrowRight: (currentIndex + 1) % modeButtons.length,
-      Home: 0,
-      End: modeButtons.length - 1,
-    };
-    const targetIndex = targetIndexes[event.key];
-
-    if (targetIndex === undefined) return;
-
-    event.preventDefault();
-    switchMode(modeOrder[targetIndex], { moveFocus: true });
-  });
+menu.hidden = false;
+menu.addEventListener("click", () => setMenu(!navigation.classList.contains("open")));
+document.addEventListener("click", (event) => {
+  if (navigation.classList.contains("open") && !menu.contains(event.target)) setMenu(false);
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navigation.classList.contains("open")) {
+    setMenu(false);
+    menu.focus();
+  }
+
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (event.target.matches("input, textarea, select, [contenteditable]")) return;
 
-  const mode = modeOrder[Number(event.key) - 1];
-  if (!mode) return;
-
-  event.preventDefault();
-  switchMode(mode, { moveFocus: true });
+  if (/^[1-4]$/.test(event.key)) {
+    navigation.querySelectorAll("a")[Number(event.key) - 1].click();
+  }
 });
 
-const syncModeFromHistory = () => {
-  const mode = modeFromHash();
-  if (mode) switchMode(mode, { historyMethod: null });
-};
+// Keep old poster bookmarks working alongside the new section links.
+function redirectBookmark() {
+  const aliases = { "#proof": "#projects", "#practice": "#about", "#content-stage": "#work" };
+  const destination = aliases[location.hash.toLowerCase()];
+  if (destination) location.replace(destination);
+}
 
-window.addEventListener("popstate", syncModeFromHistory);
-window.addEventListener("hashchange", syncModeFromHistory);
+redirectBookmark();
+window.addEventListener("hashchange", redirectBookmark);
 
-const initialHashMode = modeFromHash();
-const initialMode = initialHashMode ?? "about";
-switchMode(initialMode, {
-  historyMethod:
-    !window.location.hash && !initialHashMode ? "replaceState" : null,
+const clock = document.querySelector("#denver-time");
+const denverTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Denver",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZoneName: "short",
 });
 
-modeButtons.forEach((button) => {
-  button.disabled = false;
-});
+function updateClock() {
+  const now = new Date();
+  clock.dateTime = now.toISOString();
+  clock.textContent = denverTime.format(now);
+}
 
-poster?.classList.add("is-ready");
-if (!reducedMotion.matches) {
-  poster?.classList.add("is-intro");
+updateClock();
+clock.hidden = false;
+setTimeout(() => {
+  updateClock();
+  setInterval(updateClock, 60000);
+}, 60000 - Date.now() % 60000);
+
+const copyButton = document.querySelector(".copy");
+const statusText = document.querySelector(".copy-status");
+if (navigator.clipboard?.writeText) {
+  let resetStatus;
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    const email = document.querySelector('a[href^="mailto:"]').textContent;
+    try {
+      await navigator.clipboard.writeText(email);
+      statusText.textContent = "Copied!";
+    } catch {
+      statusText.textContent = "Select the email address to copy it.";
+    }
+    clearTimeout(resetStatus);
+    resetStatus = setTimeout(() => { statusText.textContent = ""; }, 3000);
+  });
 }

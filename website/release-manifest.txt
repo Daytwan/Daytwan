@@ -1,12 +1,16 @@
-# Public Cobalt Signal release files. One repository-relative site path per line.
-assets/Daytwan_Shirley_Resume.pdf
-assets/NimbusSansNarrow-Bold.otf
-assets/NimbusSansNarrow-Regular.otf
-assets/licenses/COPYING
-assets/licenses/LICENSE
+# Portfolio files relative to website/
+assets/ada.webp
+assets/anton-latin.woff2
+assets/byte.webp
+assets/disks.webp
+assets/dm-sans-latin.woff2
+assets/einstein.webp
+assets/licenses/Anton-OFL.txt
+assets/licenses/DM-Sans-OFL.txt
 assets/mark.svg
+assets/resume.pdf
 assets/social-preview.png
+assets/tesla.webp
 index.html
-no-script.css
 script.js
 styles.css
